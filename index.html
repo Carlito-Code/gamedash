@@ -1,0 +1,520 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Our Games</title>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700;800&display=swap" rel="stylesheet" />
+    <style>
+        *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+        :root {
+            --bg: #0c0e12;
+            --surface: rgba(255,255,255,0.04);
+            --surface-hover: rgba(255,255,255,0.07);
+            --border: rgba(255,255,255,0.06);
+            --border-hover: rgba(255,255,255,0.15);
+            --text: #e8e8e8;
+            --text-dim: rgba(255,255,255,0.35);
+            --text-muted: rgba(255,255,255,0.2);
+            --accent: #50dcA0;
+            --accent-glow: rgba(80,220,160,0.5);
+            --accent-border: rgba(80,220,160,0.25);
+            --accent-border-hover: rgba(80,220,160,0.5);
+            --font-body: 'DM Sans', sans-serif;
+            --font-mono: 'JetBrains Mono', monospace;
+        }
+
+        body {
+            background: var(--bg);
+            color: var(--text);
+            font-family: var(--font-body);
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        /* ---- Noise overlay ---- */
+        body::before {
+            content: '';
+            position: fixed;
+            inset: 0;
+            z-index: 9999;
+            pointer-events: none;
+            opacity: 0.03;
+            background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+            background-size: 200px;
+        }
+
+        /* ---- Animations ---- */
+        @keyframes fadeUp {
+            from { opacity: 0; transform: translateY(24px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+        @keyframes pulse {
+            0%, 100% { opacity: 0.3; }
+            50% { opacity: 0.7; }
+        }
+        @keyframes livePulse {
+            0%, 100% { box-shadow: 0 0 4px var(--accent-glow); }
+            50% { box-shadow: 0 0 12px var(--accent-glow); }
+        }
+        @keyframes countUp {
+            from { opacity: 0; transform: translateY(8px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* ---- Layout ---- */
+        .container {
+            max-width: 1140px;
+            margin: 0 auto;
+            padding: 0 28px;
+        }
+
+        /* ---- Hero ---- */
+        .hero {
+            padding: 100px 0 60px;
+            text-align: center;
+            position: relative;
+        }
+        .hero::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 200px;
+            height: 1px;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.08), transparent);
+        }
+        .hero-label {
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+            font-family: var(--font-mono);
+            font-size: 11px;
+            font-weight: 600;
+            color: var(--accent);
+            letter-spacing: 0.1em;
+            text-transform: uppercase;
+            margin-bottom: 20px;
+            opacity: 0;
+            animation: fadeUp 0.6s ease 0.1s both;
+        }
+        .hero-label .dot {
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+            background: var(--accent);
+            animation: livePulse 2s ease-in-out infinite;
+        }
+        .hero h1 {
+            font-size: clamp(32px, 6vw, 56px);
+            font-weight: 700;
+            letter-spacing: -0.03em;
+            line-height: 1.1;
+            margin-bottom: 16px;
+            opacity: 0;
+            animation: fadeUp 0.6s ease 0.2s both;
+        }
+        .hero p {
+            font-size: clamp(14px, 2vw, 17px);
+            color: var(--text-dim);
+            max-width: 460px;
+            margin: 0 auto;
+            line-height: 1.6;
+            opacity: 0;
+            animation: fadeUp 0.6s ease 0.35s both;
+        }
+
+        /* ---- Stats bar ---- */
+        .stats-bar {
+            display: flex;
+            justify-content: center;
+            gap: 0;
+            margin: 48px auto 0;
+            max-width: 560px;
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 24px 0;
+            opacity: 0;
+            animation: fadeUp 0.6s ease 0.5s both;
+        }
+        .stat-item {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 4px;
+            position: relative;
+        }
+        .stat-item:not(:last-child)::after {
+            content: '';
+            position: absolute;
+            right: 0;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 1px;
+            height: 32px;
+            background: rgba(255,255,255,0.06);
+        }
+        .stat-value {
+            font-family: var(--font-mono);
+            font-size: clamp(20px, 3vw, 26px);
+            font-weight: 800;
+            color: var(--text);
+            letter-spacing: -0.03em;
+        }
+        .stat-value.accent { color: var(--accent); }
+        .stat-label {
+            font-size: 10px;
+            font-weight: 600;
+            color: var(--text-dim);
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+            font-family: var(--font-body);
+        }
+
+        /* ---- Games section ---- */
+        .games-section {
+            padding: 64px 0 80px;
+        }
+        .section-header {
+            display: flex;
+            align-items: baseline;
+            gap: 12px;
+            margin-bottom: 28px;
+            opacity: 0;
+            animation: fadeUp 0.5s ease 0.6s both;
+        }
+        .section-header h2 {
+            font-size: 18px;
+            font-weight: 700;
+            letter-spacing: -0.01em;
+        }
+        .section-header .tag {
+            font-family: var(--font-mono);
+            font-size: 10px;
+            font-weight: 600;
+            color: var(--text-muted);
+            letter-spacing: 0.06em;
+            text-transform: uppercase;
+        }
+
+        /* ---- Game grid ---- */
+        .game-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(170px, 1fr));
+            gap: 14px;
+        }
+
+        /* ---- Game card ---- */
+        .game-card {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 22px 18px;
+            border-radius: 18px;
+            background: var(--surface);
+            border: 1px solid var(--border);
+            transition: transform 0.25s ease, box-shadow 0.25s ease, border-color 0.25s ease;
+            position: relative;
+            overflow: hidden;
+            opacity: 0;
+            animation: fadeUp 0.45s ease both;
+        }
+        .game-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 14px 44px rgba(0,0,0,0.35);
+            border-color: var(--border-hover);
+        }
+        .game-card.top {
+            border-color: var(--accent-border);
+        }
+        .game-card.top:hover {
+            border-color: var(--accent-border-hover);
+        }
+        .game-card.top .accent-line {
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 2px;
+            background: linear-gradient(90deg, transparent, var(--accent), transparent);
+        }
+        .game-card .rank {
+            position: absolute;
+            top: 10px;
+            right: 12px;
+            font-family: var(--font-mono);
+            font-size: 11px;
+            font-weight: 700;
+            color: var(--text-muted);
+        }
+        .game-card .thumb {
+            width: 100%;
+            aspect-ratio: 1/1;
+            object-fit: cover;
+            border-radius: 12px;
+            margin-bottom: 14px;
+            background: rgba(255,255,255,0.03);
+        }
+        .game-card .name {
+            font-size: 13px;
+            font-weight: 700;
+            text-align: center;
+            line-height: 1.3;
+            letter-spacing: -0.01em;
+            margin-bottom: 14px;
+            min-height: 34px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .card-stats {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            width: 100%;
+            justify-content: center;
+        }
+        .card-stat {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 1px;
+        }
+        .card-stat-val {
+            font-family: var(--font-mono);
+            font-size: 16px;
+            font-weight: 800;
+            letter-spacing: -0.03em;
+        }
+        .card-stat-val.ccu-accent { color: var(--accent); }
+        .card-stat-lbl {
+            font-size: 9px;
+            font-weight: 600;
+            color: var(--text-dim);
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+        }
+        .card-divider {
+            width: 1px;
+            height: 26px;
+            background: rgba(255,255,255,0.08);
+        }
+
+        /* ---- Skeleton ---- */
+        .skeleton-block {
+            background: rgba(255,255,255,0.04);
+            border-radius: 8px;
+            animation: pulse 1.8s ease-in-out infinite;
+        }
+
+        /* ---- Footer ---- */
+        .footer {
+            text-align: center;
+            padding: 0 0 40px;
+            font-size: 11px;
+            color: var(--text-muted);
+            font-family: var(--font-mono);
+            letter-spacing: 0.04em;
+            opacity: 0;
+            animation: fadeIn 0.5s ease 1s both;
+        }
+
+        /* ---- Responsive ---- */
+        @media (max-width: 640px) {
+            .hero { padding: 72px 0 48px; }
+            .stats-bar { 
+                flex-direction: column; 
+                gap: 20px; 
+                padding: 20px 24px;
+                max-width: 280px;
+            }
+            .stat-item:not(:last-child)::after {
+                width: 40px;
+                height: 1px;
+                right: auto;
+                left: 50%;
+                top: auto;
+                bottom: -10px;
+                transform: translateX(-50%);
+            }
+            .game-grid {
+                grid-template-columns: repeat(2, 1fr);
+                gap: 10px;
+            }
+            .game-card { padding: 16px 14px; }
+            .card-stat-val { font-size: 14px; }
+            .game-card .name { font-size: 12px; min-height: 30px; }
+        }
+        @media (max-width: 380px) {
+            .game-grid { grid-template-columns: 1fr 1fr; gap: 8px; }
+            .game-card { padding: 14px 10px; border-radius: 14px; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Hero -->
+    <section class="hero">
+        <div class="container">
+            <div class="hero-label">
+                <span class="dot"></span>
+                Live data
+            </div>
+            <h1>Here are our games</h1>
+            <p>Real-time stats across our entire portfolio, ranked by concurrent players.</p>
+
+            <div class="stats-bar" id="statsBar">
+                <div class="stat-item">
+                    <span class="stat-value" id="totalGames">—</span>
+                    <span class="stat-label">Games</span>
+                </div>
+                <div class="stat-item">
+                    <span class="stat-value accent" id="totalCCU">—</span>
+                    <span class="stat-label">Total CCU</span>
+                </div>
+                <div class="stat-item">
+                    <span class="stat-value" id="totalVisits">—</span>
+                    <span class="stat-label">Total Visits</span>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Games -->
+    <section class="games-section">
+        <div class="container">
+            <div class="section-header">
+                <h2>All Games</h2>
+                <span class="tag">Sorted by CCU</span>
+            </div>
+            <div class="game-grid" id="gameGrid"></div>
+        </div>
+    </section>
+
+    <footer class="footer">
+        Data pulled live from Roblox APIs
+    </footer>
+
+    <script>
+        const PLACE_IDS = [
+            96294583749306,
+            102807519514274,
+            133788904554041,
+            102999513997722,
+            119918777507638,
+            139874782415785,
+        ];
+        const PROXY = "https://square-bar-18cd.carlitoiscool-567.workers.dev/";
+
+        function formatNumber(n) {
+            if (n >= 1e9) return (n / 1e9).toFixed(1).replace(/\.0$/, "") + "B";
+            if (n >= 1e6) return (n / 1e6).toFixed(1).replace(/\.0$/, "") + "M";
+            if (n >= 1e3) return (n / 1e3).toFixed(1).replace(/\.0$/, "") + "K";
+            return (n || 0).toLocaleString();
+        }
+
+        function renderSkeletons() {
+            const grid = document.getElementById("gameGrid");
+            grid.innerHTML = "";
+            for (let i = 0; i < PLACE_IDS.length; i++) {
+                const card = document.createElement("div");
+                card.className = "game-card";
+                card.style.opacity = "1";
+                card.style.animation = "none";
+                card.innerHTML = `
+                    <div class="skeleton-block" style="width:100%;aspect-ratio:1/1;margin-bottom:12px;border-radius:12px"></div>
+                    <div class="skeleton-block" style="width:70%;height:14px;margin-bottom:10px"></div>
+                    <div class="skeleton-block" style="width:50%;height:18px"></div>
+                `;
+                grid.appendChild(card);
+            }
+        }
+
+        function renderGames(games) {
+            const grid = document.getElementById("gameGrid");
+            grid.innerHTML = "";
+
+            games.forEach((g, i) => {
+                const isTop = i === 0;
+                const card = document.createElement("div");
+                card.className = "game-card" + (isTop ? " top" : "");
+                card.style.animationDelay = (0.65 + i * 0.08) + "s";
+                card.innerHTML = `
+                    ${isTop ? '<div class="accent-line"></div>' : ''}
+                    <span class="rank">#${i + 1}</span>
+                    <img class="thumb" src="${g.thumb}" alt="${g.game.name}" loading="lazy" />
+                    <div class="name">${g.game.name}</div>
+                    <div class="card-stats">
+                        <div class="card-stat">
+                            <span class="card-stat-val ${isTop ? 'ccu-accent' : ''}">${formatNumber(g.game.playing)}</span>
+                            <span class="card-stat-lbl">CCU</span>
+                        </div>
+                        <div class="card-divider"></div>
+                        <div class="card-stat">
+                            <span class="card-stat-val">${formatNumber(g.game.visits)}</span>
+                            <span class="card-stat-lbl">Visits</span>
+                        </div>
+                    </div>
+                `;
+                grid.appendChild(card);
+            });
+        }
+
+        function updateAggregates(games) {
+            const totalGames = games.length;
+            const totalCCU = games.reduce((s, g) => s + (g.game.playing || 0), 0);
+            const totalVisits = games.reduce((s, g) => s + (g.game.visits || 0), 0);
+
+            document.getElementById("totalGames").textContent = totalGames;
+            document.getElementById("totalCCU").textContent = formatNumber(totalCCU);
+            document.getElementById("totalVisits").textContent = formatNumber(totalVisits);
+        }
+
+        async function fetchGames() {
+            renderSkeletons();
+            try {
+                const universeIds = await Promise.all(
+                    PLACE_IDS.map(id =>
+                        fetch(`${PROXY}https://apis.roblox.com/universes/v1/places/${id}/universe`)
+                            .then(r => r.json())
+                            .then(d => d.universeId)
+                    )
+                );
+
+                const idsParam = universeIds.join(",");
+                const [detailRes, thumbRes] = await Promise.all([
+                    fetch(`${PROXY}https://games.roblox.com/v1/games?universeIds=${idsParam}`),
+                    fetch(`${PROXY}https://thumbnails.roblox.com/v1/games/icons?universeIds=${idsParam}&returnPolicy=PlaceHolder&size=256x256&format=Png`),
+                ]);
+
+                const detailData = await detailRes.json();
+                const thumbData = await thumbRes.json();
+
+                const thumbMap = {};
+                for (const t of thumbData.data) thumbMap[t.targetId] = t.imageUrl;
+
+                const games = detailData.data
+                    .map(g => ({ game: g, thumb: thumbMap[g.id] || "" }))
+                    .sort((a, b) => b.game.playing - a.game.playing);
+
+                updateAggregates(games);
+                renderGames(games);
+            } catch (err) {
+                console.error("Fetch error:", err);
+                const grid = document.getElementById("gameGrid");
+                grid.innerHTML = `<div style="grid-column:1/-1;padding:32px;text-align:center;color:#ff6b6b;font-size:14px;background:rgba(255,80,80,0.06);border:1px solid rgba(255,80,80,0.12);border-radius:14px;">Failed to load game data. Check that the proxy is running.</div>`;
+            }
+        }
+
+        fetchGames();
+    </script>
+</body>
+</html>
