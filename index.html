@@ -38,20 +38,14 @@
 
         body::before {
             content: '';
-            position: fixed;
-            inset: 0;
-            z-index: 9999;
-            pointer-events: none;
-            opacity: 0.025;
+            position: fixed; inset: 0; z-index: 9999; pointer-events: none; opacity: 0.025;
             background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
             background-size: 200px;
         }
 
-        @keyframes fadeUp { from { opacity: 0; transform: translateY(28px); } to { opacity: 1; transform: translateY(0); } }
-        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
-        @keyframes scrollLeft { from { transform: translateX(0); } to { transform: translateX(-50%); } }
-        @keyframes scrollRight { from { transform: translateX(-50%); } to { transform: translateX(0); } }
-        @keyframes pulse { 0%, 100% { opacity: 0.3; } 50% { opacity: 0.7; } }
+        @keyframes fadeUp { from { opacity:0; transform:translateY(28px); } to { opacity:1; transform:translateY(0); } }
+        @keyframes fadeIn { from { opacity:0; } to { opacity:1; } }
+        @keyframes pulse { 0%,100% { opacity:0.3; } 50% { opacity:0.7; } }
 
         /* Navbar */
         .navbar {
@@ -71,36 +65,41 @@
         .nav-contact:hover { background: var(--accent-light); transform: translateY(-1px); }
         .hamburger { display: none; flex-direction: column; gap: 5px; cursor: pointer; background: none; border: none; padding: 4px; }
         .hamburger span { display: block; width: 22px; height: 2px; background: var(--text-dim); border-radius: 2px; }
-
         @media (max-width: 640px) {
             .nav-links { display: none; }
-            .nav-links.open {
-                display: flex; flex-direction: column; position: absolute;
-                top: 60px; left: 0; right: 0; background: rgba(8,9,12,0.95);
-                backdrop-filter: blur(20px); padding: 20px 32px; gap: 16px;
-                border-bottom: 1px solid rgba(255,255,255,0.05);
-            }
+            .nav-links.open { display: flex; flex-direction: column; position: absolute; top: 60px; left: 0; right: 0; background: rgba(8,9,12,0.95); backdrop-filter: blur(20px); padding: 20px 32px; gap: 16px; border-bottom: 1px solid rgba(255,255,255,0.05); }
             .hamburger { display: flex; }
         }
 
+        /* Parallax thumbnails layer */
+        .parallax-thumbs {
+            position: fixed;
+            top: 0; left: 0; right: 0;
+            height: 100vh;
+            z-index: 0;
+            pointer-events: none;
+            overflow: hidden;
+        }
+        .p-thumb {
+            position: absolute;
+            border-radius: 18px;
+            object-fit: cover;
+            box-shadow: 0 8px 40px rgba(0,0,0,0.5);
+            opacity: 0;
+            transition: opacity 0.8s ease;
+        }
+        .p-thumb.loaded { opacity: 0.12; }
+
         /* Hero */
         .hero {
-            position: relative; min-height: 100vh;
-            display: flex; align-items: center; justify-content: center; overflow: hidden;
+            position: relative;
+            min-height: 100vh;
+            display: flex; align-items: center; justify-content: center;
+            z-index: 2;
         }
-        .scroll-row {
-            position: absolute; white-space: nowrap; display: flex; gap: 14px;
-            opacity: 0.07; pointer-events: none;
-        }
-        .scroll-row img { width: 110px; height: 110px; border-radius: 16px; object-fit: cover; flex-shrink: 0; }
-        .scroll-row-1 { top: 8%; animation: scrollLeft 40s linear infinite; }
-        .scroll-row-2 { top: 30%; animation: scrollRight 45s linear infinite; }
-        .scroll-row-3 { top: 52%; animation: scrollLeft 38s linear infinite; }
-        .scroll-row-4 { top: 74%; animation: scrollRight 42s linear infinite; }
-
         .hero::before {
             content: ''; position: absolute; inset: 0;
-            background: radial-gradient(ellipse at center, rgba(8,9,12,0.82) 0%, rgba(8,9,12,0.55) 50%, rgba(8,9,12,0.95) 100%);
+            background: radial-gradient(ellipse at center, rgba(8,9,12,0.75) 0%, rgba(8,9,12,0.5) 50%, rgba(8,9,12,0.92) 100%);
             z-index: 1;
         }
         .hero-content { position: relative; z-index: 2; text-align: center; padding: 0 24px; max-width: 700px; }
@@ -134,64 +133,93 @@
         }
         .btn-secondary:hover { background: var(--surface-hover); border-color: var(--border-hover); transform: translateY(-2px); }
 
-        /* Stats */
-        .stats-bar {
-            display: flex; justify-content: center; margin: 48px auto 0; max-width: 520px;
-            background: var(--surface); border: 1px solid var(--border); border-radius: 16px; padding: 26px 0;
+        /* Stats row — no box */
+        .stats-row {
+            display: flex; justify-content: center; gap: 48px; margin: 48px auto 0;
             opacity: 0; animation: fadeUp 0.7s ease 0.65s both;
         }
-        .stat-item { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 4px; position: relative; }
-        .stat-item:not(:last-child)::after {
-            content: ''; position: absolute; right: 0; top: 50%; transform: translateY(-50%);
-            width: 1px; height: 32px; background: rgba(255,255,255,0.06);
-        }
-        .stat-value { font-family: var(--font-mono); font-size: clamp(22px, 3.5vw, 30px); font-weight: 800; letter-spacing: -0.03em; }
-        .stat-value.accent { color: var(--accent); }
-        .stat-label { font-size: 10px; font-weight: 600; color: var(--text-dim); text-transform: uppercase; letter-spacing: 0.1em; }
+        .sr-item { display: flex; flex-direction: column; align-items: center; gap: 4px; }
+        .sr-val { font-family: var(--font-mono); font-size: clamp(24px, 4vw, 34px); font-weight: 800; letter-spacing: -0.03em; }
+        .sr-val.accent { color: var(--accent); }
+        .sr-lbl { font-size: 10px; font-weight: 600; color: var(--text-dim); text-transform: uppercase; letter-spacing: 0.1em; }
+        @media (max-width: 500px) { .stats-row { gap: 28px; } .sr-val { font-size: 22px; } }
 
-        @media (max-width: 640px) {
-            .stats-bar { flex-direction: column; gap: 18px; padding: 22px 20px; max-width: 260px; }
-            .stat-item:not(:last-child)::after {
-                width: 40px; height: 1px; right: auto; left: 50%; top: auto; bottom: -9px; transform: translateX(-50%);
-            }
+        /* Content layer — sits above parallax */
+        .content-layer {
+            position: relative;
+            z-index: 5;
+            background: linear-gradient(180deg, var(--bg-top) 0%, var(--bg-bottom) 100%);
         }
 
-        /* About */
-        .about-section { padding: 100px 0; text-align: center; }
-        .about-section .container { max-width: 600px; margin: 0 auto; padding: 0 28px; }
-        .about-section h2 { font-size: clamp(24px, 4vw, 36px); font-weight: 800; letter-spacing: -0.03em; line-height: 1.15; margin-bottom: 16px; }
-        .about-section h2 .hl { color: var(--accent); }
-        .about-section p { font-size: clamp(14px, 2vw, 16px); color: var(--text-dim); line-height: 1.7; }
-        .about-divider { width: 60px; height: 3px; background: linear-gradient(90deg, var(--accent), transparent); border-radius: 2px; margin: 0 auto 28px; }
+        /* Services */
+        .services-section { padding: 100px 0 80px; }
+        .services-section .container { max-width: 1000px; margin: 0 auto; padding: 0 28px; }
+        .services-header {
+            text-align: center; margin-bottom: 52px;
+        }
+        .services-header h2 {
+            font-size: clamp(24px, 4vw, 36px); font-weight: 800;
+            letter-spacing: -0.03em; line-height: 1.15; margin-bottom: 12px;
+        }
+        .services-header h2 .hl { color: var(--accent); }
+        .services-header p { font-size: 15px; color: var(--text-dim); }
+        .s-divider { width: 60px; height: 3px; background: linear-gradient(90deg, var(--accent), transparent); border-radius: 2px; margin: 0 auto 28px; }
+
+        .services-grid {
+            display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px;
+        }
+        @media (max-width: 768px) { .services-grid { grid-template-columns: 1fr; gap: 16px; } }
+
+        .service-card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 32px 28px;
+            transition: transform 0.25s, border-color 0.25s, box-shadow 0.25s;
+        }
+        .service-card:hover {
+            transform: translateY(-4px);
+            border-color: var(--border-hover);
+            box-shadow: 0 12px 36px rgba(0,0,0,0.3);
+        }
+        .service-icon {
+            width: 44px; height: 44px; border-radius: 12px;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 20px; margin-bottom: 20px;
+            background: rgba(59,139,255,0.1); color: var(--accent);
+        }
+        .service-card h3 {
+            font-size: 16px; font-weight: 700; margin-bottom: 10px; letter-spacing: -0.01em;
+        }
+        .service-card p {
+            font-size: 13px; color: var(--text-dim); line-height: 1.65;
+        }
 
         /* Games */
-        .games-section { padding: 0 0 100px; }
+        .games-section { padding: 20px 0 100px; }
         .container { max-width: 1140px; margin: 0 auto; padding: 0 28px; }
         .section-header { display: flex; align-items: baseline; gap: 12px; margin-bottom: 28px; }
         .section-header h2 { font-size: 20px; font-weight: 700; letter-spacing: -0.01em; }
         .section-header .tag { font-family: var(--font-mono); font-size: 10px; font-weight: 600; color: var(--text-muted); letter-spacing: 0.06em; text-transform: uppercase; }
         .live-dot { margin-left: auto; display: flex; align-items: center; gap: 6px; font-family: var(--font-mono); font-size: 11px; color: #50dcA0; }
-        .live-dot::before { content: ''; width: 6px; height: 6px; border-radius: 50%; background: #50dcA0; box-shadow: 0 0 8px rgba(80,220,160,0.5); animation: pulse 2s ease-in-out infinite; }
+        .live-dot::before { content:''; width:6px; height:6px; border-radius:50%; background:#50dcA0; box-shadow: 0 0 8px rgba(80,220,160,0.5); animation: pulse 2s ease-in-out infinite; }
 
         .game-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; }
         @media (max-width: 900px) { .game-grid { grid-template-columns: repeat(3, 1fr); } }
         @media (max-width: 640px) { .game-grid { grid-template-columns: repeat(2, 1fr); gap: 10px; } }
 
-        /* Card */
         .game-card {
             position: relative; border-radius: 16px; overflow: hidden;
-            aspect-ratio: 1 / 1; cursor: pointer;
+            aspect-ratio: 1/1; cursor: pointer;
             transition: transform 0.25s ease, box-shadow 0.25s ease;
+            box-shadow: 0 6px 28px rgba(0,0,0,0.35);
         }
-        .game-card:hover { transform: translateY(-4px) scale(1.02); box-shadow: 0 16px 48px rgba(0,0,0,0.5); }
-        .game-card .card-bg {
-            position: absolute; inset: 0; background-size: cover; background-position: center;
-            transition: transform 0.4s ease;
-        }
+        .game-card:hover { transform: translateY(-4px) scale(1.02); box-shadow: 0 18px 52px rgba(0,0,0,0.55); }
+        .game-card .card-bg { position: absolute; inset: 0; background-size: cover; background-position: center; transition: transform 0.4s ease; }
         .game-card:hover .card-bg { transform: scale(1.06); }
         .game-card .card-overlay {
             position: absolute; inset: 0;
-            background: linear-gradient(to top, rgba(0,0,0,0.88) 0%, rgba(0,0,0,0.12) 55%, rgba(0,0,0,0.0) 100%);
+            background: linear-gradient(to top, rgba(0,0,0,0.88) 0%, rgba(0,0,0,0.12) 55%, rgba(0,0,0,0) 100%);
         }
         .card-info { position: absolute; bottom: 0; left: 0; right: 0; padding: 16px; z-index: 2; }
         .card-name { font-size: clamp(12px, 1.5vw, 15px); font-weight: 700; line-height: 1.25; margin-bottom: 8px; text-shadow: 0 2px 8px rgba(0,0,0,0.6); }
@@ -212,10 +240,9 @@
         }
         .game-card:hover .play-btn { opacity: 1; transform: translateY(0); }
         .play-btn:hover { background: var(--accent-light); }
-
         .game-card.skeleton .card-bg { background: rgba(255,255,255,0.04); animation: pulse 1.8s ease-in-out infinite; }
 
-        .footer { text-align: center; padding: 0 0 40px; font-size: 11px; color: var(--text-muted); font-family: var(--font-mono); letter-spacing: 0.04em; }
+        .footer { text-align: center; padding: 40px 0; font-size: 11px; color: var(--text-muted); font-family: var(--font-mono); letter-spacing: 0.04em; }
 
         .reveal { opacity: 0; transform: translateY(30px); transition: opacity 0.6s ease, transform 0.6s ease; }
         .reveal.visible { opacity: 1; transform: translateY(0); }
@@ -235,12 +262,11 @@
     </ul>
 </nav>
 
-<section class="hero" id="home">
-    <div class="scroll-row scroll-row-1" id="sr1"></div>
-    <div class="scroll-row scroll-row-2" id="sr2"></div>
-    <div class="scroll-row scroll-row-3" id="sr3"></div>
-    <div class="scroll-row scroll-row-4" id="sr4"></div>
+<!-- Parallax thumbnails behind hero -->
+<div class="parallax-thumbs" id="parallaxLayer"></div>
 
+<!-- Hero -->
+<section class="hero" id="home">
     <div class="hero-content">
         <h1>Making games for <span class="hl">everyone to enjoy</span></h1>
         <p class="subtitle">Gamedash is a company with over 100M visits spread across all of our experiences, we work with developers to grow their games!</p>
@@ -248,43 +274,68 @@
             <a href="https://example.com" class="btn-primary">Contact Us</a>
             <a href="#works" class="btn-secondary">Our Games</a>
         </div>
-        <div class="stats-bar">
-            <div class="stat-item">
-                <span class="stat-value" id="totalVisits">—</span>
-                <span class="stat-label">Total Visits</span>
+        <div class="stats-row">
+            <div class="sr-item">
+                <span class="sr-val" id="totalVisits">—</span>
+                <span class="sr-lbl">Total Visits</span>
             </div>
-            <div class="stat-item">
-                <span class="stat-value accent" id="totalCCU">—</span>
-                <span class="stat-label">Playing Now</span>
+            <div class="sr-item">
+                <span class="sr-val accent" id="totalCCU">—</span>
+                <span class="sr-lbl">Playing Now</span>
             </div>
-            <div class="stat-item">
-                <span class="stat-value" id="totalGames">—</span>
-                <span class="stat-label">Games</span>
+            <div class="sr-item">
+                <span class="sr-val" id="totalGames">—</span>
+                <span class="sr-lbl">Games</span>
             </div>
         </div>
     </div>
 </section>
 
-<section class="about-section reveal">
-    <div class="container">
-        <div class="about-divider"></div>
-        <h2>Who <span class="hl">we are</span></h2>
-        <p>We're a team of passionate developers and designers building engaging Roblox experiences. From idle tycoons to action-packed adventures, we craft games that players love — and we help other developers do the same.</p>
-    </div>
-</section>
+<!-- Content layer sits on top of parallax -->
+<div class="content-layer">
 
-<section class="games-section reveal" id="works">
-    <div class="container">
-        <div class="section-header">
-            <h2>Our Games</h2>
-            <span class="tag">Sorted by players</span>
-            <span class="live-dot" id="liveDot" style="display:none;">LIVE</span>
+    <!-- Services -->
+    <section class="services-section reveal">
+        <div class="container">
+            <div class="services-header">
+                <div class="s-divider"></div>
+                <h2>What <span class="hl">we do</span></h2>
+                <p>End-to-end support from acquisition to long-term growth.</p>
+            </div>
+            <div class="services-grid">
+                <div class="service-card">
+                    <div class="service-icon">🤝</div>
+                    <h3>Game Acquisition</h3>
+                    <p>We acquire games from creators through our swift and straightforward process.</p>
+                </div>
+                <div class="service-card">
+                    <div class="service-icon">📈</div>
+                    <h3>Improvement & Marketing</h3>
+                    <p>We enhance game performance and maximize revenue by improving key metrics, unlocking your game's full potential.</p>
+                </div>
+                <div class="service-card">
+                    <div class="service-icon">⚙️</div>
+                    <h3>Management</h3>
+                    <p>Our expertise ensures a sustained and engaged player base, fostering long-term success for your game.</p>
+                </div>
+            </div>
         </div>
-        <div class="game-grid" id="gameGrid"></div>
-    </div>
-</section>
+    </section>
 
-<footer class="footer">&copy; Gamedash — Data pulled live from Roblox</footer>
+    <!-- Games -->
+    <section class="games-section reveal" id="works">
+        <div class="container">
+            <div class="section-header">
+                <h2>Our Games</h2>
+                <span class="tag">Sorted by players</span>
+                <span class="live-dot" id="liveDot" style="display:none;">LIVE</span>
+            </div>
+            <div class="game-grid" id="gameGrid"></div>
+        </div>
+    </section>
+
+    <footer class="footer">&copy; Gamedash — Data pulled live from Roblox</footer>
+</div>
 
 <script>
 const PLACE_IDS = [96294583749306,102807519514274,133788904554041,102999513997722,119918777507638,139874782415785];
@@ -302,10 +353,8 @@ function animateCount(el, target, dur) {
     const t0 = performance.now();
     (function tick(now) {
         const p = Math.min((now - t0) / dur, 1);
-        const e = 1 - Math.pow(1 - p, 3);
-        el.textContent = fmt(Math.floor(target * e));
-        if (p < 1) requestAnimationFrame(tick);
-        else el.textContent = fmt(target);
+        el.textContent = fmt(Math.floor(target * (1 - Math.pow(1 - p, 3))));
+        if (p < 1) requestAnimationFrame(tick); else el.textContent = fmt(target);
     })(t0);
 }
 
@@ -314,20 +363,53 @@ const obs = new IntersectionObserver(entries => {
 }, { threshold: 0.12 });
 document.querySelectorAll(".reveal").forEach(el => obs.observe(el));
 
+/* Parallax thumbnail positions */
+const thumbConfigs = [
+    { x: '5%',  y: '10%', w: 180, rot: -8,  speed: 0.15 },
+    { x: '78%', y: '5%',  w: 200, rot: 6,   speed: 0.1  },
+    { x: '60%', y: '55%', w: 170, rot: -5,  speed: 0.2  },
+    { x: '15%', y: '60%', w: 190, rot: 10,  speed: 0.12 },
+    { x: '85%', y: '40%', w: 160, rot: -12, speed: 0.18 },
+    { x: '40%', y: '80%', w: 175, rot: 7,   speed: 0.14 },
+];
+
+function createParallaxThumbs(thumbUrls) {
+    const layer = document.getElementById("parallaxLayer");
+    layer.innerHTML = "";
+    thumbUrls.forEach((url, i) => {
+        const cfg = thumbConfigs[i % thumbConfigs.length];
+        const img = document.createElement("img");
+        img.className = "p-thumb";
+        img.src = url;
+        img.style.left = cfg.x;
+        img.style.top = cfg.y;
+        img.style.width = cfg.w + "px";
+        img.style.height = cfg.w + "px";
+        img.style.transform = `rotate(${cfg.rot}deg)`;
+        img.dataset.speed = cfg.speed;
+        img.dataset.baseRot = cfg.rot;
+        img.onload = () => img.classList.add("loaded");
+        layer.appendChild(img);
+    });
+}
+
+/* Parallax on scroll */
+window.addEventListener("scroll", () => {
+    const sy = window.scrollY;
+    document.querySelectorAll(".p-thumb").forEach(img => {
+        const speed = parseFloat(img.dataset.speed);
+        const rot = parseFloat(img.dataset.baseRot);
+        const offset = sy * speed;
+        img.style.transform = `rotate(${rot}deg) translateY(${offset}px)`;
+    });
+});
+
 function skeletons() {
     const g = document.getElementById("gameGrid"); g.innerHTML = "";
     for (let i = 0; i < PLACE_IDS.length; i++) {
         const c = document.createElement("div"); c.className = "game-card skeleton";
         c.innerHTML = `<div class="card-bg"></div>`; g.appendChild(c);
     }
-}
-
-function fillRows(thumbs) {
-    ["sr1","sr2","sr3","sr4"].forEach(id => {
-        const row = document.getElementById(id); let h = "";
-        for (let r = 0; r < 4; r++) thumbs.forEach(t => { h += `<img src="${t}" alt="" />`; });
-        row.innerHTML = h + h;
-    });
 }
 
 function renderGames(games) {
@@ -348,7 +430,7 @@ function renderGames(games) {
             </div>
             ${pid ? `<a href="https://www.roblox.com/games/${pid}" target="_blank" class="play-btn">▶ PLAY</a>` : ""}
         `;
-        c.style.opacity = "0"; c.style.animation = `fadeUp 0.45s ease ${0.1+i*0.07}s both`;
+        c.style.opacity = "0"; c.style.animation = `fadeUp 0.45s ease ${0.1 + i * 0.07}s both`;
         g.appendChild(c);
     });
 }
@@ -374,7 +456,7 @@ async function init() {
         animateCount(document.getElementById("totalCCU"), tc, 1800);
         animateCount(document.getElementById("totalGames"), games.length, 1000);
 
-        fillRows(games.map(g => g.thumb));
+        createParallaxThumbs(games.map(g => g.thumb));
         renderGames(games);
     } catch (e) {
         console.error(e);
